@@ -1,5 +1,5 @@
 # Further Reading
-**For the book "Linux Device Drivers in Action", Kaiwan N Billimoria, Packt (2026).**
+**For the book "Linux Device Drivers in Action", Kaiwan N Billimoria, Packt (2027).**
 
 **Book GitHub repo: https://github.com/PacktPublishing/Learn-Linux-Device-Drivers**
 
@@ -15,10 +15,40 @@ Before anything else, please note:
     - [LKP - Part 2 GitHub repo](https://github.com/PacktPublishing/Linux-Kernel-Programming-Part-2)
 
 
-For your convenience, below are chapter-wise links to the *Further Reading* notes:
-
 - [*Generic online and book resources: miscellaneous, very useful*](https://github.com/PacktPublishing/Linux-Kernel-Programming_2E/blob/main/Further_Reading.md#generic-online-and-book-resources--miscellaneous-very-useful)
 
+<hr>
+**Other useful resources:**
+
+- [The Johannes4Linux GitHub repo](https://github.com/Johannes4Linux)
+- **More of the author's (Kaiwan's) book repos**
+
+    - [Linux Kernel Programming, 2nd Edition - A comprehensive guide to kernel internals, writing kernel modules, and kernel synchronization Packt, Feb 2024](https://github.com/PacktPublishing/Linux-Kernel-Programming_2E)
+    - [Linux Kernel Debugging - Leverage proven tools and advanced techniques to effectively debug Linux kernels and kernel modules, Packt, Aug 2022](https://github.com/PacktPublishing/Linux-Kernel-Debugging)
+    - [Hands-On System Programming with Linux, Kaiwan NB, Packt, Oct 2018](https://github.com/PacktPublishing/Hands-on-System-Programming-with-Linux)
+    - [Linux Kernel Programming - A comprehensive guide to kernel internals, writing kernel modules, and kernel synchronization, Packt, Mar 2021, 1st Ed](https://github.com/PacktPublishing/Linux-Kernel-Programming)
+    - ['Published Books' on the official kernel repo; includes Kaiwan's books!](https://elixir.bootlin.com/linux/v6.18.33/source/Documentation/process/kernel-docs.rst#L75)
+
+
+*Companion book!*
+
+    - Linux Kernel Programming - Part 2 - Char Device Drivers and Kernel Synchronization:   
+    Create user-kernel interfaces, work with peripheral I/O, and handle hardware interrupts, Packt, Mar 2021: mentioned above already.
+
+
+- *More of the author's (Kaiwan's) repos that are relevant here*
+    - [L3: Linux Device Drivers - Code repo for the training course ](https://github.com/kaiwan/L3_dd_trg)
+    - [A few drivers, both user and (mostly) kernel-space](https://github.com/kaiwan/labrat_drv)
+    - [Device Tree visualization with dt_vis](https://github.com/kaiwan/dt_vis)
+    - [My fork of Johannes4Linux driver's stuff](https://github.com/kaiwan/drv_johannes)
+    - [device memory RW: read/write pretty much _any_ memory location (RAM or H/W IO Memory) on a device](https://github.com/kaiwan/device-memory-readwrite)
+    - Just useful - for debug/learning:
+        - [procmap: visualize the COMPLETE MEMORY MAP of any given process](https://github.com/kaiwan/procmap)
+        - [flamegrapher: a wrapper over Brendan Gregg's FlameGraph; makes this powerful profiling tech easy to use](https://github.com/kaiwan/flamegrapher)
+        - [trccmd: a trace-cmd (Ftrace) front-end](https://github.com/kaiwan/trccmd)
+
+<hr>
+<br>
 *The Basics - setting up the workspace*
 
 **Qemu and the VMM GUI setup**
@@ -27,8 +57,11 @@ For your convenience, below are chapter-wise links to the *Further Reading* note
 
 Bonus (though older) links:
 
- - [Chapter 1, Kernel workspace setup](https://github.com/PacktPublishing/Linux-Kernel-Programming_2E/blob/main/Further_Reading.md#chapter-1-kernel-development-workspace-setup---further-reading)
+ - [From the LKP-2E book FR: Chapter 1, Kernel workspace setup](https://github.com/PacktPublishing/Linux-Kernel-Programming_2E/blob/main/Further_Reading.md#chapter-1-kernel-development-workspace-setup---further-reading)
 
+<hr>
+
+For your convenience, below are chapter-wise links to the *Further Reading* notes:
 
 ## Chapter 1, The modern LDM and Writing platform drivers - Further Reading
 
@@ -208,6 +241,7 @@ Bonus (though older) links:
 - USB: Protocol, architecture, spec, working
     - [How USB Works: Introduction (Part 1), J Shah, Apr 2024](https://www.circuitbread.com/tutorials/how-usb-works-introduction-part-1)
     - [How USB Works: Introduction (Part 2), J Shah, Apr 2024](https://www.circuitbread.com/tutorials/how-usb-works-communication-protocol-part-2)
+    - [USB Part 1: Fundamentals & System Architecture, Wasil Zafar, Mar 2026; *This is Part 1 of a 17 part series!*](https://www.wasilzafar.com/pages/series/usb-dev/usb-dev-part01-fundamentals.html)
     - [USB Background](https://www.totalphase.com/support/articles/200349256-usb-background/)
     - [USB Protocol : Its Architecture, Working, Synchronisation, DataFormat & Its Applications, haya, July 2022](https://www.mathaelectronics.com/digital-car-turning-and-braking-indicator/)
     - [Technical Deep Dive: What is USB Root Hub Architecture?, PURPLELEC, Feb 2026](https://www.purplelec.com/info-detail/usb-root-hub-architecture-technical-analysis)
@@ -219,7 +253,7 @@ Bonus (though older) links:
 
 - Misc:
     - [What actually happens when you plug in a USB device?, technovelty, July 2007](https://technovelty.org/linux/what-actually-happens-when-you-plug-in-a-usb-device.html)
-    - []()
+    - [FYI, a nice pic of the inside of a USB Flash drive](https://www.facebook.com/sandesh.sonale.3/posts/ever-wondered-whats-inside-a-usb-drive-this-image-provides-a-fascinating-look-at/2775334076175597/)
     - [USB gadget mode in Raspberry Pi OS: SSH over USB, P Oberosier, Jan 2026](https://www.raspberrypi.com/news/usb-gadget-mode-in-raspberry-pi-os-ssh-over-usb/)
     - TinyUSB
         - [TinyUSB - Getting Started](https://docs.tinyusb.org/en/latest/getting_started.html)

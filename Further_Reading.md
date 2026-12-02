@@ -38,8 +38,8 @@ Before anything else, please note:
 
 - *More of the author's (Kaiwan's) repos that are relevant here*
     - [L3: Linux Device Drivers - Code repo for the training course ](https://github.com/kaiwan/L3_dd_trg)
-    - [A few drivers, both user and (mostly) kernel-space](https://github.com/kaiwan/labrat_drv)
-    - [Device Tree visualization with dt_vis](https://github.com/kaiwan/dt_vis)
+    - [labrat_drv: A few drivers, both user and (mostly) kernel-space](https://github.com/kaiwan/labrat_drv)
+    - [dt_vis: Device Tree visualization](https://github.com/kaiwan/dt_vis)
     - [My fork of Johannes4Linux driver's stuff](https://github.com/kaiwan/drv_johannes)
     - [device memory RW: read/write pretty much _any_ memory location (RAM or H/W IO Memory) on a device](https://github.com/kaiwan/device-memory-readwrite)
     - Just useful - for debug/learning:
@@ -111,6 +111,20 @@ For your convenience, below are chapter-wise links to the *Further Reading* note
     - [Getting started with Sysconfig Tool (HTML)](https://www.ti.com/document-viewer/lit/html/sdaa194)
     - [TI SysConfig Deep Dive: Generating Pin and Peripheral Configurations](https://hubble.com/community/guides/ti-sysconfig-deep-dive-generating-pin-and-peripheral-configurations/)
 
+
+## Chapter 3, Writing I2C and SPI Drivers - Further Reading
+
+- [I2C on Wikipedia (covers all aspects, including the physical protocol)](https://en.wikipedia.org/wiki/I2C)
+- I2C Address Lists (incomplete)
+    - [I2C Addresses and Troublesome Chips, Adafruit](https://learn.adafruit.com/i2c-addresses/the-list)
+    - [I2C Address List](https://i2cdevices.org/addresses)
+- I2C protocol working, physical level
+    - [How to use I2C in STM32F103C8T6? STM32 I2C Tutorial](https://www.electronicshub.org/how-to-use-i2c-in-stm32f103c8t6/)
+    - [‘How I2C Communication Works’, LinkedIn post by Houssem Akermi, Jan 2025](https://www.linkedin.com/posts/houssemakermi_i2c-activity-7283229038716882944-uuEM?utm_source=share&utm_medium=member_desktop)
+- [Interfacing with I2C Devices, eLinux (userspace I2C driver)](https://elinux.org/Interfacing_with_I2C_Devices)
+- []()
+- []()
+- []()
 
 
 ## Chapter 4, Writing a PCIe skeleton driver - Further Reading

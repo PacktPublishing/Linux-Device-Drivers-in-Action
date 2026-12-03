@@ -1,0 +1,11 @@
+#!/bin/bash
+
+which mkimage >/dev/null 2>&1 || {
+  echo "Require mkimage; pl install the u-boot-tools package and retry"
+  exit 1
+}
+
+CMD="mkimage -A arm64 -O linux -T script -C none -a 0 -e 0 -n \"BeaglePlay boot script\" -d ./u-boot_script4bgplay boot.scr"
+echo "${CMD}"
+${CMD}
+mv boot boot.scr 2>/dev/null

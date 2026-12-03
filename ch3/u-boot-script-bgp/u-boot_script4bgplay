@@ -1,0 +1,30 @@
+# U-Boot script to boot via uSD card on the BeaglePlay board, loading the
+# ${myoverlay} DTBO.
+# To make into a binary script via mkimage, use our gen_bootscript wrapper
+setenv bootpart 1
+setenv myoverlay bgp_adxl345_i2c.dtbo
+
+fatload mmc ${bootpart} ${fdtaddr} ti/k3-am625-beagleplay.dtb ; 
+fatload mmc ${bootpart} ${kernel_addr_r} Image.gz ; 
+fatload mmc ${bootpart} ${ramdisk_addr_r} initrd.img ; 
+
+# --- overlay: must happen before booti ---
+fdt addr ${fdt_addr_r}
+fdt resize 0x2000             # U-Boot parses this number as hex
+fatload mmc ${bootpart} ${fdtoverlay_addr_r} overlays/${myoverlay}
+if fdt apply ${fdtoverlay_addr_r}; then
+    echo ">>> ${myoverlay} applied"
+else
+    echo ">>> overlay FAILED, reloading the plain DTB"
+    load mmc ${bootpart} ${fdt_addr_r} ti/k3-am625-beagleplay.dtb
+fi
+
+setenv bootargs console=${console} ${optargs} root=/dev/mmcblk1p3 rw rootfstype=${mmcrootfstype} ; 
+setenv kernel_comp_addr_r 0x85000000 ; 
+setenv kernel_comp_size 0x2000000 ; 
+booti ${kernel_addr_r} - ${fdt_addr_r}
+
+# Then generate the boot.scr 'script' file (binary) with mkimage
+# Place the boot.scr into the uSD card /boot folder.
+# The existing U-Boot setup will typically use boot.scr as a fallback (if
+# defaults fail).

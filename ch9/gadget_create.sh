@@ -52,7 +52,6 @@ cd /sys/kernel/config/usb_gadget
 clear_gadget
 
 echo "--- Before gadget creation: usb-devices (looking for \"Manufacturer=LDDIA Test Labs\")"
-#lsusb -tv |grep -C3 -i "Multifunction Composite Gadget" || true
 usb-devices | grep -B3 -A8  "Manufacturer=LDDIA Test Labs" || true
 echo
 

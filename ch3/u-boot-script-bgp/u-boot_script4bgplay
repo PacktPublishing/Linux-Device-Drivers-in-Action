@@ -6,7 +6,7 @@ setenv dtb ti/k3-am625-beagleplay.dtb
 
 # Keep your overlay(s) in  /boot/firmware/overlays/
 # They're applied in the order seen below, L to R
-setenv myoverlays "bgp_adxl345_i2c.dtbo bgp_i2c_dht2x.dtbo oled_ssd13xx_bgp.dtbo"
+setenv myoverlays "bgp_adxl345_i2c.dtbo" # bgp_i2c_dht2x.dtbo oled_ssd13xx_bgp.dtbo"
 
 fatload mmc ${bootpart} ${fdtaddr} ${dtb}
 fatload mmc ${bootpart} ${kernel_addr_r} Image.gz

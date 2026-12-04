@@ -1,0 +1,24 @@
+#!/bin/bash
+# Simple wrapper to 'watch' the adxl345 3-axis accelerometer's axes change..
+# Env: BeaglePlay board, ADXL345 connected to its Grove port.
+DRV=adxl345_i2c
+# update as required
+I2C_BUS=1
+ADXL_I2C_ADDR=0053
+
+lsmod |grep -w ${DRV} >/dev/null || {
+  [[ ! -f ${DRV}.ko ]] && make && sudo insmod ./${DRV}.ko
+}
+
+SYSFS_FILE=/sys/bus/i2c/devices/${I2C_BUS}-${ADXL_I2C_ADDR}/adxl_axes
+[[ ! -f ${SYSFS_FILE} ]] && {
+  echo "The sysfs file isn't there? 
+Check: DTB (ACPI) ok? device+driver wired up+loaded? wrong bus/chip#?
+(expected it here: ${SYSFS_FILE} )"
+  exit 1
+}
+
+INTERVAL=0.1  # seconds; so 0.1 implies every 100 ms, IOW @ 10 Hz
+echo "watch -n ${INTERVAL} cat ${SYSFS_FILE}"
+watch -n ${INTERVAL} cat ${SYSFS_FILE}
+exit 0

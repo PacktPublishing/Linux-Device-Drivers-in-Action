@@ -122,8 +122,12 @@ For your convenience, below are chapter-wise links to the *Further Reading* note
     - [How to use I2C in STM32F103C8T6? STM32 I2C Tutorial](https://www.electronicshub.org/how-to-use-i2c-in-stm32f103c8t6/)
     - [‘How I2C Communication Works’, LinkedIn post by Houssem Akermi, Jan 2025](https://www.linkedin.com/posts/houssemakermi_i2c-activity-7283229038716882944-uuEM?utm_source=share&utm_medium=member_desktop)
 - [Interfacing with I2C Devices, eLinux (userspace I2C driver)](https://elinux.org/Interfacing_with_I2C_Devices)
-- []()
-- []()
+- [SPI on Wikipedia](https://en.wikipedia.org/wiki/Serial_Peripheral_Interface)
+- [Using regmaps to make Linux drivers more generic, A Ratiu, May 2020](https://www.collabora.com/news-and-blog/blog/2020/05/27/using-regmaps-to-make-linux-drivers-more-generic/)
+- [How to use SPI from Linux userland with spidev, STmicro Wiki, Apr 2025](https://wiki.st.com/stm32mpu/wiki/How_to_use_SPI_from_Linux_userland_with_spidev)
+- [spi-tools on GitHub](https://github.com/cpb-/spi-tools)
+- [SPI userspace API, official Linux kernel doc](https://docs.kernel.org/spi/spidev.html)
+- [SPI (Linux), Toradex documentation](https://developer.toradex.com/linux-bsp/application-development/peripheral-access/spi-linux/#how-to-enable-spi-and-bind-spidev)
 - []()
 
 

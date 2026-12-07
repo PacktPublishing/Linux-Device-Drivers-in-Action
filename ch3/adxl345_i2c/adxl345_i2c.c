@@ -34,7 +34,7 @@ MODULE_AUTHOR("Kaiwan N Billimoria");
 MODULE_DESCRIPTION("I2C driver for the ADXL345 3-axis digital accelerometer");
 MODULE_LICENSE("Dual MIT/GPL");
 
-// See Datasheet
+// See Datasheet 'REGISTER MAP', pg 23
 /* ADXL345 Register Map */
 #define ADXL345_REG_DEVID       0x00
 #define ADXL345_REG_POWER_CTL   0x2D
@@ -50,9 +50,6 @@ MODULE_LICENSE("Dual MIT/GPL");
  */
 struct my_adxl345_data {
 	struct i2c_client *client;
-/*	s16 x;
-	s16 y;
-	s16 z; */
 };
 
 /* Read all 3 axes */
@@ -95,7 +92,7 @@ static int adxl345_read_axes(struct my_adxl345_data *data, s16 *x, s16 *y, s16 *
 
 /*
  * Sysfs 'show' function.
- * Called back when you run 'cat /sys/.../adxl_axes'
+ * Called back when you run 'cat /sys/bus/i2c/devices/1-0053/adxl_axes'
  */
 static ssize_t adxl_axes_show(struct device *dev, struct device_attribute *attr,
 				char *buf)
@@ -172,22 +169,21 @@ static int adxl345_probe(struct i2c_client *client, const struct i2c_device_id *
 	i2c_set_clientdata(client, data);
 
 	/*
-	 * Verify Device ID. Note that the error case can trigger if you have a clone
-	 * of this chip.. you could decide to just warn here, but it's risky...if we
-	 * just warn and continue, we make writes to whatever chip happens to be at 0x53!
+	 * Verify Device ID. Note that the error case can trigger if you have a
+	 * clone of this chip.. you could decide to just warn here, but it's
+	 * risky...if we just warn and continue, we make writes to whatever
+	 * chip happens to be at it's address (0x53)!
 	 */
 	devid = i2c_smbus_read_byte_data(client, ADXL345_REG_DEVID);
 	if (devid != ADXL345_DEVID_VAL)
 		return dev_err_probe(dev, devid, "Unknown Device ID: 0x%02x\n", devid);
 
-	/* Enable Measurement Mode
-	 * Must write the ADXL345_POWER_MEASURE value to register 0x2D (POWER_CTL)
+	/* Enable Measurement Mode:
+	 * Must write the ADXL345_POWER_MEASURE value to the POWER_CTL register.
+	 * Configure in standby, then start measuring (the same pattern mainline
+	 * adxl345_core uses around config changes). The chip may still be in
+	 * measurement mode from a previous boot, as it has no soft reset.
 	 */
-	 /*
-	  * Configure in standby, then start measuring (the same pattern mainline
-	  * adxl345_core uses around config changes). The chip may still be in
-	  * measurement mode from a previous boot, as it has no soft reset.
-	  */
 	ret = i2c_smbus_write_byte_data(client, ADXL345_REG_POWER_CTL,
 					ADXL345_POWER_STANDBY);
 	if (ret < 0)
@@ -232,7 +228,7 @@ static int adxl345_remove(struct i2c_client *client)
  *  by DT 'compatible' property : for devices on the Device Tree
  *  by ACPI ID : for devices on ACPI tables (x86)
  *  by I2C ID.
- * I2C never matches on .driver.name, unlike paltform and SPI buses.
+ * I2C never matches on .driver.name, unlike platform and SPI buses.
  */
 
 /* By DT 'compatible' property : for devices on the Device Tree
@@ -247,8 +243,8 @@ static const struct of_device_id adxl345_of_match[] = {
 	 * consists of a concatenated list of null terminated strings,
 	 * from most specific to most general.
 	 */
-	{.compatible = "custom,adxl345"},
-	{}
+	{ .compatible = "custom,adxl345" },
+	{ }
 };
 
 MODULE_DEVICE_TABLE(of, adxl345_of_match);

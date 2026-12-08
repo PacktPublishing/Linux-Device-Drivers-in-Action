@@ -51,7 +51,8 @@ struct pci_skeleton_dev {
 	void __iomem *bar_addr;
 	resource_size_t bar_len;
 	struct pci_dev *pdev;
-	struct msix_entry msix_entries[NUM_MSIX_VECTORS];
+	//struct msix_entry msix_entries[NUM_MSIX_VECTORS];
+	int irq;	// Linux IRQ# that MSI-X vector 0 maps to
 };
 
 /*
@@ -143,6 +144,28 @@ static int pci_skeleton_probe(struct pci_dev *pdev, const struct pci_device_id *
 
 	dev_info(&pdev->dev, "PCI[e] device initialized with MSI-X vector %d\n", dev->msix_entries[0].vector);
 	return 0;
+	/* Interrupts: setup MSI-X */
+	err = pci_alloc_irq_vectors(pdev, NUM_MSIX_VECTORS,
+					NUM_MSIX_VECTORS, PCI_IRQ_MSIX);
+	if (err < 0)
+		return dev_err_probe(&pdev->dev, err,
+				"allocating %d MSI-X vector(s) failed\n",
+				NUM_MSIX_VECTORS);
+
+	dev->irq = pci_irq_vector(pdev, 0);
+	if (dev->irq < 0)
+		return dev_err_probe(&pdev->dev, dev->irq,
+				"no IRQ for MSI-X vector 0\n");
+
+	/* The IRQ is named after the device's BDF, so that multiple cards can
+	 * be told apart in /proc/interrupts. On failure, devm_request_irq()
+	 * itself internally logs the error (via dev_err_probe()), so we just
+	 * return.
+	 */
+	err = devm_request_irq(&pdev->dev, dev->irq, pci_skeleton_irq_handler, 0,
+			       pci_name(pdev), dev);
+	if (err)
+		return err;
 
  disable_msix:
 	pci_disable_msix(pdev);

@@ -12,12 +12,18 @@
  ***************************************************************
  * Brief Description:
  * A very simple 'template' of sorts for a 'skeleton' PCIe device driver.
- * Do take the time and trouble to study it via the book's Ch 9; don't ignore
- * it's 'better' Makefile !
- * We attempt to also show how to use the PCI MSI-X interrupts model.
- * This module has been designed to run on the 6.12.17 Linux kernel.
+ * Do take the time and trouble to study it via the book's Ch 4.
  *
- * For details, please refer the book, Ch 9.
+ * This driver uses the kernel's devres facilities - it's as resource-managed
+ * as possible - the modern recommended approach! All resources are acquired via
+ * devm_*() or pcim_*() APIs, thus the kernel auto-releases them on probe
+ * failing or driver detach (rmmod). This also gives us the benefit of avoiding
+ * the acceptable-but-error-prone 'goto' approach to error handling.
+ *
+ * We attempt to also show how to trivially use the PCI MSI-X interrupts model.
+ * This module has been tested on x86_64, 6.18.33 Linux kernel.
+ *
+ * For details, please refer the book, Ch 4.
  */
 #define pr_fmt(fmt) "%s:%s(): " fmt, KBUILD_MODNAME, __func__
 
@@ -36,10 +42,10 @@ MODULE_LICENSE("Dual MIT/GPL");	// or whatever
 MODULE_VERSION("0.2");
 
 // Replace with your device's actual IDs
-#define MY_VENDOR_ID  0x1234
-#define MY_DEVICE_ID  0x5678
-#define MEMORY_BAR	   0
-#define NUM_MSIX_VECTORS   1	// request just one MSI-X vector for now
+#define MY_VENDOR_ID	0x1234
+#define MY_DEVICE_ID	0x5678
+#define MEMORY_BAR		0
+#define NUM_MSIX_VECTORS	1	// request just one MSI-X vector for now
 
 struct pci_skeleton_dev {
 	void __iomem *bar_addr;
@@ -48,8 +54,10 @@ struct pci_skeleton_dev {
 	struct msix_entry msix_entries[NUM_MSIX_VECTORS];
 };
 
-// Interrupt handler; hardirq - runs with ALL interrupts disabled on local core
-// and this IRQ masked on all other cores! Be fast!
+/*
+ *Interrupt handler; hardirq - runs with ALL interrupts disabled on local core
+ * and this IRQ masked on all other cores! Be fast!
+ */
 static irqreturn_t pci_skeleton_irq_handler(int irq, void *dev_id)
 {
 	const struct pci_skeleton_dev *dev = dev_id;
@@ -177,16 +185,17 @@ static void pci_skeleton_remove(struct pci_dev *pdev)
 /*
  * The Device Tree (DT) is _the_ way to populate the board hardware description.
  * However, and typically, discoverable buses and the devices on them - like PCI
- * and USB - are not specified via the DT (as they have mechanisms for auto-discovery
- * and enumeration; PCI devices have a DCS header with all required info that drivers
- * can retrieve, USB has self-enumeration capabilities).
- * Having said that, some PCI bus controllers, like the PCIe root complex itself,
- * are described via the DT.
+ * and USB - are not specified via the DT (as they have mechanisms for
+ * auto-discovery and enumeration; PCI devices have a DCS header with all
+ * required info that drivers can retrieve, USB has self-enumeration
+ * capabilities).
+ * Having said that, some PCI bus controllers, like the PCIe root complex
+ * itself, are described via the DT.
  */
 static const struct pci_device_id pci_skeleton_ids[] = {
-	{PCI_DEVICE(MY_VENDOR_ID, MY_DEVICE_ID)},
+	{ PCI_DEVICE(MY_VENDOR_ID, MY_DEVICE_ID) },
 	// Add additional VID,PID pairs of devices that this driver can drive over here ...
-	{0,}
+	{0, }
 };
 
 MODULE_DEVICE_TABLE(pci, pci_skeleton_ids);

@@ -253,12 +253,14 @@ static struct net_device_stats *virtnet_get_stats(struct net_device *dev)
 	/* Take the BH variant as it disables bottom halves too.. this is as
 	 * the Tx code can run in softirq (BH) context as well.
 	 */
+#if 0
 	spin_lock_bh(&priv->lock);
 	ndstats.rx_packets = priv->rxpktnum;
 	ndstats.rx_bytes = priv->rx_bytes;
 	ndstats.tx_packets = priv->txpktnum;
 	ndstats.tx_bytes = priv->tx_bytes;
 	spin_unlock_bh(&priv->lock);
+#else
 	/*
 	 * (As above) A demo! Let's leverage a 6.5+ scope-based resource
 	 * management helper!
@@ -276,6 +278,7 @@ static struct net_device_stats *virtnet_get_stats(struct net_device *dev)
 		ndstats.tx_packets = priv->txpktnum;
 		ndstats.tx_bytes = priv->tx_bytes;
 	} /* the spin lock's released here, at the '}' ! */
+#endif
 
 	return &ndstats;
 }

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only OR MIT
 /*
  * ch9/pci-skel/Makefile
  * ***************************************************************
@@ -30,16 +31,12 @@
 #include <linux/init.h>
 #include <linux/module.h>
 #include <linux/pci.h>
-#include <linux/kernel.h>
-#include <linux/io.h>
 #include <linux/interrupt.h>
-#include <linux/slab.h>
-#include <linux/version.h>
 
 MODULE_AUTHOR("Kaiwan N Billimoria");
-MODULE_DESCRIPTION("a simple template for a PCIe device driver on Linux 6.12");
-MODULE_LICENSE("Dual MIT/GPL");	// or whatever
-MODULE_VERSION("0.2");
+MODULE_DESCRIPTION("a simple template for a PCIe device driver on Linux 6.18");
+MODULE_LICENSE("Dual MIT/GPL");
+MODULE_VERSION("0.3");
 
 // Replace with your device's actual IDs
 #define MY_VENDOR_ID	0x1234
@@ -67,7 +64,7 @@ static irqreturn_t pci_skeleton_irq_handler(int irq, void *dev_id)
 	 * We still keep the line for illustrative purposes..
 	 */
 
-	dev_info(&dev->pdev->dev, "IRQ %d triggered\n", irq);
+	dev_info_ratelimited(&dev->pdev->dev, "IRQ %d triggered\n", irq);
 
 	// ACK or clear interrupt on the device if necessary here
 
@@ -84,66 +81,55 @@ static irqreturn_t pci_skeleton_irq_handler(int irq, void *dev_id)
  */
 static int pci_skeleton_probe(struct pci_dev *pdev, const struct pci_device_id *ent)
 {
-	int err;
 	struct pci_skeleton_dev *dev;
+	int err;
 
-	dev_info(&pdev->dev, "probe() called for device %04x:%04x\n", pdev->vendor, pdev->device);
+	dev_info(&pdev->dev, "probe() called for device %04x:%04x\n",
+		pdev->vendor, pdev->device);
 
-	err = pci_enable_device(pdev);
+	/*
+	 * Managed pci device; thus MSI-X vectors allocated are auto-freed
+	 * as well!
+	 */
+	err = pcim_enable_device(pdev);
 	if (err)
 		/* Tip: in probe() error code paths, pl use the dev_err_probe();
 		 * it has benefits, as explained in the text
 		 */
-		return dev_err_probe(&pdev->dev, err, "failed to enable the pci device\n");
+		return dev_err_probe(&pdev->dev, err,
+				"failed to enable the pci device\n");
 
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 12, 0)	// commit 7ff7509
-	err = pcim_request_region(pdev, MEMORY_BAR, KBUILD_MODNAME);
-#else
-	err = pci_request_region(pdev, MEMORY_BAR, KBUILD_MODNAME);
-#endif
-	if (err) {
-		dev_err_probe(&pdev->dev, err, "request PCI region BAR%d failed\n", MEMORY_BAR);
-		goto disable_device;
-	}
-
-	pci_set_master(pdev);
+	/* pcim_iomap_region() (below) will map any I/O port BAR too; this
+	 * driver assumes the BAR is MMIO (readl()/writel()), so we should
+	 * verify that
+	 */
+	if (!(pci_resource_flags(pdev, MEMORY_BAR) & IORESOURCE_MEM))
+		return dev_err_probe(&pdev->dev, -ENODEV, "BAR%d isn't a memory BAR\n",
+				     MEMORY_BAR);
 
 	dev = devm_kzalloc(&pdev->dev, sizeof(*dev), GFP_KERNEL);
-	if (!dev) {
+	if (!dev)
 		err = -ENOMEM;
-		goto release_regions;
-	}
 
 	dev->pdev = pdev;
 	pci_set_drvdata(pdev, dev);
 
-	dev->bar_len = pci_resource_len(pdev, MEMORY_BAR);
-	dev->bar_addr = pci_ioremap_bar(pdev, MEMORY_BAR);
-	if (!dev->bar_addr) {
-		err = PTR_ERR(dev->bar_addr);
-		dev_err_probe(&pdev->dev, err, "remap BAR%d failed\n", MEMORY_BAR);
-		goto release_regions;
-	}
-	// TODO : use the pcim_iomap()
+	/* Request and ioremap the BAR in one shot; as it's resource-managed,
+	 * both get undone automatically.
+	 * Careful: pcim_iomap_region() returns an ERR_PTR on failure, not NULL
+	 */
+	dev->bar_addr = pcim_iomap_region(pdev, MEMORY_BAR, KBUILD_MODNAME);
+	if (IS_ERR(dev->bar_addr))
+		return dev_err_probe(&pdev->dev, PTR_ERR(dev->bar_addr),
+				     "request+map of BAR%d failed\n", MEMORY_BAR);
 
-	// Interrupts: setup MSI-X
-	dev->msix_entries[0].entry = 0;
-	err = pci_enable_msix_range(pdev, dev->msix_entries, NUM_MSIX_VECTORS, NUM_MSIX_VECTORS);
-	if (err < 0) {
-		dev_err_probe(&pdev->dev, err, "enable MSI-X failed\n");
-		goto unmap_bar;
-	}
+	/* Bus mastering is required for MSI[-X] (they're memory writes) and DMA.
+	 * If the device does DMA, set its DMA mask here via the
+	 * dma_set_mask_and_coherent(); lets ignore these aspects now; the next
+	 * chapter will delve into DMA...
+	 */
+	pci_set_master(pdev);
 
-	// prefer we use the 'managed' variant: devm_request_[threaded_]irq()
-	err = request_irq(dev->msix_entries[0].vector, pci_skeleton_irq_handler,
-			  0, KBUILD_MODNAME, dev);
-	if (err) {
-		dev_err_probe(&pdev->dev, err, "request IRQ# %d failed\n", dev->msix_entries[0].vector);
-		goto disable_msix;
-	}
-
-	dev_info(&pdev->dev, "PCI[e] device initialized with MSI-X vector %d\n", dev->msix_entries[0].vector);
-	return 0;
 	/* Interrupts: setup MSI-X */
 	err = pci_alloc_irq_vectors(pdev, NUM_MSIX_VECTORS,
 					NUM_MSIX_VECTORS, PCI_IRQ_MSIX);
@@ -167,42 +153,21 @@ static int pci_skeleton_probe(struct pci_dev *pdev, const struct pci_device_id *
 	if (err)
 		return err;
 
- disable_msix:
-	pci_disable_msix(pdev);
- unmap_bar:
-	iounmap(dev->bar_addr);
-// free_dev:
-//	kfree(dev);
- release_regions:
-	pci_release_region(pdev, MEMORY_BAR);
- disable_device:
-	pci_disable_device(pdev);
-	return err;
+	dev_info(&pdev->dev,
+		"initialized: BAR%d (len %pa) mapped, %s vector 0 = IRQ %d\n",
+		 MEMORY_BAR, &dev->bar_len, pdev->msix_enabled ? "MSI-X" : "MSI",
+		dev->irq);
+
+	return 0;
 }
 
+/*
+ * As we employ resource-managed APIs everywhere, there's really nothing to fo
+ * in the remove
+ */
 static void pci_skeleton_remove(struct pci_dev *pdev)
 {
-	struct pci_skeleton_dev *dev = pci_get_drvdata(pdev);
-
 	dev_info(&pdev->dev, "in remove\n");
- 	if (dev) {
-		free_irq(dev->msix_entries[0].vector, dev);
-		pci_disable_msix(pdev);
-
-		if (dev->bar_addr)
-			iounmap(dev->bar_addr);
-//		kfree(dev);
-	}
-
-#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 12, 0)
-	 pci_release_region(pdev, MEMORY_BAR);
-#endif
-	/*
-	 * On 6.12 and later, we employ the *resource managed* ver of the API -
-	 * pcim_request_region(); the kernel will thus take care of releasing
-	 * it on driver removal or device detach.
-	 */
-	pci_disable_device(pdev);
 }
 
 /*
@@ -230,26 +195,10 @@ static struct pci_driver pci_skeleton_driver = {
 	.remove = pci_skeleton_remove,
 };
 
-/*----------- Older style, now replaced by module_pci_driver() ------*/
-static int __init pci_skeleton_init(void)
-{
-	pr_info("init\n");
-	return pci_register_driver(&pci_skeleton_driver);
-}
-
-static void __exit pci_skeleton_exit(void)
-{
-	pr_info("exit\n");
-	pci_unregister_driver(&pci_skeleton_driver);
-}
-
-module_init(pci_skeleton_init);
-module_exit(pci_skeleton_exit);
-/*--------------------------------------------------------------------*/
 /*
- * Guess what: we can replace all these lines of code – the
+ * Guess what: we can replace all these typical lines of code – the
  * module_{init|exit}() and the pci_skeleton_{init|exit}()
- * functions – with just one line of code:
- *	module_pci_driver(pci_skeleton_driver);
- *----------------------------------------------------------------------
+ * functions – with just one line:
  */
+module_pci_driver(pci_skeleton_driver);
+

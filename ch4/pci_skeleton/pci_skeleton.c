@@ -104,12 +104,12 @@ static int pci_skeleton_probe(struct pci_dev *pdev, const struct pci_device_id *
 	 * verify that
 	 */
 	if (!(pci_resource_flags(pdev, MEMORY_BAR) & IORESOURCE_MEM))
-		return dev_err_probe(&pdev->dev, -ENODEV, "BAR%d isn't a memory BAR\n",
-				     MEMORY_BAR);
+		return dev_err_probe(&pdev->dev, -ENODEV,
+				"BAR%d isn't a memory BAR\n", MEMORY_BAR);
 
 	dev = devm_kzalloc(&pdev->dev, sizeof(*dev), GFP_KERNEL);
 	if (!dev)
-		err = -ENOMEM;
+		return -ENOMEM;
 
 	dev->pdev = pdev;
 	pci_set_drvdata(pdev, dev);
@@ -122,6 +122,7 @@ static int pci_skeleton_probe(struct pci_dev *pdev, const struct pci_device_id *
 	if (IS_ERR(dev->bar_addr))
 		return dev_err_probe(&pdev->dev, PTR_ERR(dev->bar_addr),
 				     "request+map of BAR%d failed\n", MEMORY_BAR);
+	dev->bar_len = pci_resource_len(pdev, MEMORY_BAR);
 
 	/* Bus mastering is required for MSI[-X] (they're memory writes) and DMA.
 	 * If the device does DMA, set its DMA mask here via the

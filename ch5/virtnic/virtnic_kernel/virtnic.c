@@ -113,11 +113,27 @@ skb-> head data                                                        tail   en
 	 * Spin lock: don't use the _bh ver here as netconsole can invoke Tx
 	 * with hw interrupts disabled
 	 */
+#if 0
 	spin_lock(&priv->lock);
 	priv->txpktnum ++;
 	priv->tx_bytes += skb->len;
 	spin_unlock(&priv->lock);
-
+#else
+	/*
+	 * A demo! Let's leverage a 6.5+ scope-based resource management helper!
+	 * We #if 0 out the 'usual' spin_lock()/spin_unlock() above, and INSTEAD
+	 * use the awesome scope-based 'guard' lock.
+	 * Read up on this in our Ch 10, Writing a modern USB Driver, Part 2 -
+	 * the implementation, in the 'An introduction to scope-based resource
+	 * management' section.
+	 * We realize it's won't make much of a difference here; it's just to
+	 * demo this new-ish and important facility.
+	 */
+	scoped_guard(spinlock, &priv->lock) {
+		priv->txpktnum++;
+		priv->tx_bytes += skb->len;
+	} /* the spin lock's released here, at the '}' ! */
+#endif
 #if 0
 	pr_debug("Emulating Rx by artificially invoking virtnet_rx() now...\n");
 	virtnet_rx((unsigned long)dev, skb);
@@ -168,10 +184,28 @@ static int pseudo_napi_poll(struct napi_struct *napi, int budget)
 	 * napi_gro_receive(napi, skb);
 	 */
 	
+#if 0
 	spin_lock(&priv->lock);
 	priv->rxpktnum ++;
 	priv->rx_bytes += skb->len;
 	spin_unlock(&priv->lock);
+#else
+	/*
+	 * (As above) A demo! Let's leverage a 6.5+ scope-based resource
+	 * management helper!
+	 * We #if 0 out the 'usual' spin_lock()/spin_unlock() above, and INSTEAD
+	 * use the awesome scope-based 'guard' lock.
+	 * Read up on this in our Ch 10, 'Writing a modern USB Driver, Part 2 -
+	 * the implementation', in the 'An introduction to scope-based resource
+	 * management' section.
+	 * We realize it's won't make much of a difference here; it's just to
+	 * demo this new-ish and important facility.
+	 */
+	scoped_guard(spinlock, &priv->lock) {
+		priv->rxpktnum++;
+		priv->rx_bytes += skb->len;
+	} /* the spin lock's released here, at the '}' ! */
+#endif
 
 	netif_receive_skb(skb);
 	napi_complete_done(napi, 1);
@@ -225,6 +259,23 @@ static struct net_device_stats *virtnet_get_stats(struct net_device *dev)
 	ndstats.tx_packets = priv->txpktnum;
 	ndstats.tx_bytes = priv->tx_bytes;
 	spin_unlock_bh(&priv->lock);
+	/*
+	 * (As above) A demo! Let's leverage a 6.5+ scope-based resource
+	 * management helper!
+	 * We #if 0 out the 'usual' spin_lock_bh()/spin_unlock_bh() above, and
+	 * INSTEAD use the awesome scope-based 'guard' lock.
+	 * Read up on this in our Ch 10, 'Writing a modern USB Driver, Part 2 -
+	 * the implementation', in the 'An introduction to scope-based resource
+	 * management' section.
+	 * We realize it's won't make much of a difference here; it's just to
+	 * demo this new-ish and important facility.
+	 */
+	scoped_guard(spinlock_bh, &priv->lock) {
+		ndstats.rx_packets = priv->rxpktnum;
+		ndstats.rx_bytes = priv->rx_bytes;
+		ndstats.tx_packets = priv->txpktnum;
+		ndstats.tx_bytes = priv->tx_bytes;
+	} /* the spin lock's released here, at the '}' ! */
 
 	return &ndstats;
 }

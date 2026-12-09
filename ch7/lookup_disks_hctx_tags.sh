@@ -25,4 +25,4 @@ for DEV in $(\ls /sys/block/ | grep -v -E 'loop|zram'); do
     echo
 done
 echo "# hctx's    : # of hardware I/O queues : for NVMe, the number of CPU cores (driver sets it).
-Queue depth : number of in-flight I/O requests possible within a single hardware hctx."
+Queue depth : max number of in-flight I/O requests possible within a single hardware hctx."

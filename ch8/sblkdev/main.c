@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0
 /*
- * Simple Block Device Linux kernel module for modern >= 5.x Linux kernels.
+ * Simple Block Device Linux kernel module for modern >= 6.5+ Linux kernels.
  * Uses the blk-mq framework and supports only the request-based scheme.
  * This ver is designed to support only modern 6.5+ kernels; this allows us to
  * eliminate a huge amount of #ifdeffery... making the code smaller and much
@@ -11,12 +11,12 @@
  * x86_64 Ubuntu 22.04, Ubuntu 24.04, 25.10, Debian Trixie.
  * Contains a minimum of code to create the most primitive block device.
  * This version's code is available here:
- * https://github.com/PacktPublishing/Learn-Linux-Device-Drivers/tree/main/ch9/sblkdev
- * The book (Ch 9) shows and teaches this ver only.
+ * https://github.com/PacktPublishing/Linux-Device-Drivers-in-Action/tree/main/ch8/sblkdev
+ * The book (Ch 8) shows and teaches this ver only.
  *
  * 2. For a 'compat' version (Not this one, and closer to Shtepa's original), pl
  * see here:
- * https://github.com/PacktPublishing/Learn-Linux-Device-Drivers/tree/main/ch9/sblkdev_compat
+ * https://github.com/PacktPublishing/Linux-Device-Drivers-in-Action/tree/main/ch8/sblkdev_compat
  * It does support slightly older kernels and distros (5.10+); the tradeoff
  * of course is a whole lot of #ifdef...#else...#endif jugglery.
  * Original code credit: Sergei Shtepa:

@@ -296,6 +296,7 @@ struct sblkdev_device *sblkdev_add(int major, int minor, const char *name,
 	//--- Block driver init step 0: validity checks
 	BUILD_BUG_ON(SBLKDEV_BLOCK_SIZE < SECTOR_SIZE ||
 		     SBLKDEV_BLOCK_SIZE > PAGE_SIZE);
+	// fail if SBLKDEV_BLOCK_SIZE is not a power of 2
 	BUILD_BUG_ON(SBLKDEV_BLOCK_SIZE & (SBLKDEV_BLOCK_SIZE - 1));
 
 	if (!capacity || capacity > SBLKDEV_MAX_SECTORS) {
@@ -333,6 +334,7 @@ struct sblkdev_device *sblkdev_add(int major, int minor, const char *name,
 	}
 
 	/*--- Block driver init step 3 - allocate the disk
+	 * This creates the request_queue under the hood.
 	 * >=5.14: blk_mq_alloc_disk() is a kernel macro, a tiny wrapper over
 	 * __blk_mq_alloc_disk().
 	 */

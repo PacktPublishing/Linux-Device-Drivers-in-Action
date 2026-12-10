@@ -24,9 +24,8 @@ umount ${MOUNTPT} 2>/dev/null || true
 mkdir -p ${MOUNTPT} 2>/dev/null || true
 rmmod ${DRVNAME} 2>/dev/null || true
 dmesg -C
-[[ ! -f ${DRVNAME}.ko ]] && {
-	./mk.sh build || exit 1
-}
+[[ ! -f ${DRVNAME}.ko ]] && make
+
 # use defaults for the 'disks': hard-coded as "sblkdev1,4096;sblkdev2,8192"
 insmod ./${DRVNAME}.ko || exit 1
 dmesg

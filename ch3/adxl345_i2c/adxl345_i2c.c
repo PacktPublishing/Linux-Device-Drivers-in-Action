@@ -30,10 +30,6 @@
 #include <linux/sysfs.h>
 #include <linux/i2c.h>
 
-MODULE_AUTHOR("Kaiwan N Billimoria");
-MODULE_DESCRIPTION("I2C driver for the ADXL345 3-axis digital accelerometer");
-MODULE_LICENSE("Dual MIT/GPL");
-
 // See Datasheet 'REGISTER MAP', pg 23
 /* ADXL345 Register Map */
 #define ADXL345_REG_DEVID       0x00
@@ -107,7 +103,7 @@ static ssize_t adxl_axes_show(struct device *dev, struct device_attribute *attr,
 		return ret;
 
 	// Format the output string being sent to the userspace reader
-	return snprintf(buf, 32, "X: %d, Y: %d, Z: %d\n", x, y, z);
+	return sysfs_emit(buf, "X: %d, Y: %d, Z: %d\n", x, y, z);
 }
 
 static DEVICE_ATTR_RO(adxl_axes);
@@ -161,7 +157,7 @@ static int adxl345_probe(struct i2c_client *client, const struct i2c_device_id *
 	 *    framework, allocate memory, map I/O memory, register interrupts...
 	 * 3. When everything is ready, register the new device to the framework
 	 */
-	data = devm_kzalloc(dev, sizeof(struct my_adxl345_data), GFP_KERNEL);
+	data = devm_kzalloc(dev, sizeof(*data), GFP_KERNEL);
 	if (!data)
 		return -ENOMEM;
 
@@ -178,8 +174,10 @@ static int adxl345_probe(struct i2c_client *client, const struct i2c_device_id *
 	if (devid != ADXL345_DEVID_VAL)
 		return dev_err_probe(dev, devid, "Unknown Device ID: 0x%02x\n", devid);
 
-	/* Enable Measurement Mode:
-	 * Must write the ADXL345_POWER_MEASURE value to the POWER_CTL register.
+	/*
+	 * Enable Measurement Mode
+	 * Must write the ADXL345_POWER_MEASURE value to register 0x2D (POWER_CTL).
+	 *
 	 * Configure in standby, then start measuring (the same pattern mainline
 	 * adxl345_core uses around config changes). The chip may still be in
 	 * measurement mode from a previous boot, as it has no soft reset.
@@ -189,15 +187,17 @@ static int adxl345_probe(struct i2c_client *client, const struct i2c_device_id *
 	if (ret < 0)
 		return dev_err_probe(dev, ret, "Failed to enter standby\n");
 
-	i2c_smbus_write_byte_data(client, ADXL345_REG_POWER_CTL, ADXL345_POWER_MEASURE);
+	ret = i2c_smbus_write_byte_data(client, ADXL345_REG_POWER_CTL, ADXL345_POWER_MEASURE);
 	if (ret < 0)
 		return dev_err_probe(dev, ret, "Failed to enable measurement mode\n");
 
-	dev_info(dev, "ADXL345 initialized\n");
+	dev_info(dev, "ADXL345 initialized\n"); // avoid in production
 
 	return 0;
-	/* sysfs attributes are created by the driver core (dev_groups) after
-	 * we return 0 */
+	/*
+	 * sysfs attributes are created by the driver core (dev_groups) after
+	 * we return 0
+	 */
 }
 
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 1, 0)
@@ -292,3 +292,7 @@ static struct i2c_driver adxl345_driver = {
  * 'foo' bus driver!
  */
 module_i2c_driver(adxl345_driver);
+
+MODULE_AUTHOR("Kaiwan N Billimoria");
+MODULE_DESCRIPTION("I2C driver for the ADXL345 3-axis digital accelerometer");
+MODULE_LICENSE("GPL v2");

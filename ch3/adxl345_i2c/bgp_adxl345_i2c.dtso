@@ -15,6 +15,6 @@
 	adxl345@53 {
 		compatible = "custom,adxl345";
 		reg = <0x53>;
-		status = "okay";
+		status = "okay"; /* the default in any case */
 	};
 };

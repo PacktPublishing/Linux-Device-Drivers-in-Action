@@ -258,13 +258,13 @@ static const struct block_device_operations sbd_fops = {
  */
 void sblkdev_remove(struct sblkdev_device *dev)
 {
+	pr_info("simple block device '%s' [%d:%d] was removed\n",
+		dev->disk->disk_name, dev->disk->major, dev->disk->first_minor);
 	del_gendisk(dev->disk);
 	put_disk(dev->disk); // fyi, 5.14-5.19 used a blk_cleanup_disk() wrapper
 	blk_mq_free_tag_set(&dev->tag_set);
 	kvfree(dev->data);
 	kfree(dev);
-	pr_info("simple block device '%s' [%d:%d] was removed\n",
-		dev->disk->disk_name, dev->disk->major, dev->disk->first_minor);
 }
 
 static inline int init_tag_set(struct blk_mq_tag_set *set, void *data)

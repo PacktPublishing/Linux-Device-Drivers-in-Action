@@ -1,0 +1,76 @@
+
+C code comment header:
+
+/*
+ *****************************************************************************
+ * This program is part of the source code released for the book
+ * "Linux Device Drivers in Action" book, December 2026
+ *  (c) Author: Kaiwan N Billimoria
+ *  Publisher:  Packt
+ *  GitHub repository:
+ * https://github.com/PacktPublishing/Linux-Device-Drivers-in-Action
+ *
+ * From: Ch  1 : The modern LDM and Writing Platform Drivers
+ ******************************************************************************
+ * Brief Description:
+ *
+ *
+ * For details, please refer the book, ch 1
+ *
+ * AUTHOR : Kaiwan N Billimoria
+ * DESCRIPTION : A so-called 'better' Makefile template, for Linux LKMs
+ * LICENSE : GPL-2.0
+ * VERSION : 0.1
+ */
+
+
+
+Makefile comment header:
+
+# ****************************************************************************
+# This program is part of the source code released for the book
+#  "Linux Device Drivers in Action" book, December 2026
+#  (c) Author: Kaiwan N Billimoria
+#  Publisher:  Packt
+#  GitHub repository:
+#  https://github.com/PacktPublishing/Linux-Device-Drivers-in-Action
+#
+# ****************************************************************************
+# Brief Description:
+# A 'better' Makefile template for Linux LKMs (Loadable Kernel Modules); besides
+# the 'usual' targets (the build, install and clean), we incorporate targets to
+# do useful (and indeed required) stuff like:
+#  - adhering to kernel coding style (indent+checkpatch)
+#  - several static analysis targets (via sparse, gcc, flawfinder, cppcheck)
+#  - two _dummy_ dynamic analysis targets (KASAN, LOCKDEP); just to remind you!
+#  - a packaging (.tar.xz) target and
+#  - a help target.
+#
+# To get started, just type:
+#  make help
+#
+# AUTHOR : Kaiwan N Billimoria
+# DESCRIPTION : A so-called 'better' Makefile template, for Linux LKMs
+# LICENSE : GPL-2.0
+# VERSION : 0.3
+
+
+Bash header:
+
+# ****************************************************************************
+# This program is part of the source code released for the book
+#  "Linux Device Drivers in Action" book, December 2026
+#  (c) Author: Kaiwan N Billimoria
+#  Publisher:  Packt
+#  GitHub repository:
+#  https://github.com/PacktPublishing/Linux-Device-Drivers-in-Action
+#
+# ****************************************************************************
+# Brief Description:
+# A Bash script to 
+#
+# For more details, pl refer the book, ch N
+#
+# AUTHOR : Kaiwan N Billimoria
+# LICENSE : GPL-2.0
+# VERSION : 0.1

@@ -1,0 +1,21 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-only
+# ****************************************************************************
+# This program is part of the source code released for the book
+# "Linux Device Drivers in Action", December 2026
+# (c) Author: Kaiwan N Billimoria; Publisher: Packt
+# https://github.com/PacktPublishing/Linux-Device-Drivers-in-Action
+# From: Ch 5
+# Brief Description: Builds and reloads the virtual NIC driver.
+# LICENSE : GPL-2.0-only
+# VERSION : 0.1
+# For details, please refer the book, Ch 5
+DRV=virtnic
+make KEEP_DEBUG_INFO=y && {
+  sudo rmmod ${DRV} 2>/dev/null
+  sudo dmesg -C
+  sync
+  sudo insmod ${DRV}.ko
+  sudo dmesg
+  journalctl -f -k
+}

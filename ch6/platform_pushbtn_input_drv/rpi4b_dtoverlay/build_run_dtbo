@@ -1,0 +1,47 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# ****************************************************************************
+# This program is part of the source code released for the book
+# "Linux Device Drivers in Action", December 2026
+# (c) Author: Kaiwan N Billimoria; Publisher: Packt
+# https://github.com/PacktPublishing/Linux-Device-Drivers-in-Action
+# From: Ch 6
+# Brief Description: Builds and installs the Raspberry Pi device-tree overlay.
+# LICENSE : GPL-2.0-only
+# VERSION : 0.1
+# For details, please refer the book, Ch 6
+
+#DTNAME=rpi4b_pushb
+#build_cp_full_dtb()
+#{
+#echo "dtc -@ -I dts -O dtb -o ${DTNAME}.dtb ${DTNAME}.dts || exit 1"
+#dtc -@ -I dts -O dtb -o ${DTNAME}.dtb ${DTNAME}.dts || exit 1
+#sudo cp ${DTNAME}.dtb /boot/firmware/
+#echo "built and copied"
+#ls -l /boot/firmware/${DTNAME}.dtb
+#}
+
+DTSO_NAME=gpio_btn_rpi4b
+build_cp_dtoverlay()
+{
+echo "dtc -@ -I dts -O dtb -o ${DTSO_NAME}.dtbo ${DTSO_NAME}.dto || exit 1"
+dtc -@ -I dts -O dtb -o ${DTSO_NAME}.dtbo ${DTSO_NAME}.dto || exit 1
+ls -l ${DTSO_NAME}.dtbo
+#sudo cp ${DTSO_NAME}.dtbo /boot/firmware/
+#echo "built and copied"
+#ls -l /boot/firmware/${DTSO_NAME}.dtb
+}
+
+
+#--- 'main'
+#build_cp_full_dtb
+
+build_cp_dtoverlay && {
+  sudo dtoverlay ${DTSO_NAME}.dtbo || {
+    echo "failed! will show last 10 lines of dmesg now"
+    echo "============================================"
+    sudo dmesg|tail
+    exit 1
+  }
+}
+exit 0

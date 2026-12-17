@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/*
+ *****************************************************************************
+ * This program is part of the source code released for the book
+ * "Linux Device Drivers in Action", December 2026
+ * (c) Author: Kaiwan N Billimoria; Publisher: Packt
+ * https://github.com/PacktPublishing/Linux-Device-Drivers-in-Action
+ * From: Ch 2
+ * Brief Description: Device-tree overlay for the demo platform device.
+ * LICENSE : GPL-2.0-only
+ * VERSION : 0.1
+ * For details, please refer the book, Ch 2
+ */
+/*
+ * DT overlay for the dtdemo platform device and driver
+ * This one is for the Beagle BoneBlack (BBB) board
+ */
+/dts-v1/;
+/plugin/;
+
+/*
+ * Helper to show loaded overlays under: /proc/device-tree/chosen/overlays/
+ */
+&{/chosen} {
+	overlays {
+		DTOVERLAY-DEMO.kernel = "Wed Sep 16 09:30:00 2026";
+	};
+};
+
+&{/} {
+	/* Create a (pseudo) device under / named 'my_device' */
+	my_device {
+		compatible = "lddia,dtdemo_platdev";
+		aproperty = "my prop 1";
+		my_value = <162009>;
+		status = "okay";
+	};
+};

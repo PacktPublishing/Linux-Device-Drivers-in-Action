@@ -1,0 +1,22 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-only
+# ****************************************************************************
+# This program is part of the source code released for the book
+# "Linux Device Drivers in Action", December 2026
+# (c) Author: Kaiwan N Billimoria; Publisher: Packt
+# https://github.com/PacktPublishing/Linux-Device-Drivers-in-Action
+# From: Ch 3
+# Brief Description: Packages a U-Boot boot script with mkimage.
+# LICENSE : GPL-2.0-only
+# VERSION : 0.1
+# For details, please refer the book, Ch 3
+
+which mkimage >/dev/null 2>&1 || {
+  echo "Require mkimage; pl install the u-boot-tools package and retry"
+  exit 1
+}
+
+CMD="mkimage -A arm64 -O linux -T script -C none -a 0 -e 0 -n \"BeaglePlay boot script\" -d ./u-boot_script4bgplay boot.scr"
+echo "${CMD}"
+${CMD}
+mv boot boot.scr 2>/dev/null

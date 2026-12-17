@@ -1,0 +1,23 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-only
+# ****************************************************************************
+# This program is part of the source code released for the book
+# "Linux Device Drivers in Action", December 2026
+# (c) Author: Kaiwan N Billimoria; Publisher: Packt
+# https://github.com/PacktPublishing/Linux-Device-Drivers-in-Action
+# From: Ch 8
+# Brief Description: Cleans, loads, and exercises the simple block driver.
+# LICENSE : GPL-2.0-only
+# VERSION : 0.1
+# For details, please refer the book, Ch 8
+
+# Turn on Bash 'strict mode'!
+# ref: http://redsymbol.net/articles/unofficial-bash-strict-mode/
+set -euo pipefail
+
+make clean
+sudo dmesg -C
+make && sudo ./loadblk.sh && ./blkdrv_tester.sh
+sleep 2
+sudo umount /mnt/tmp
+sudo rmmod sblkdev

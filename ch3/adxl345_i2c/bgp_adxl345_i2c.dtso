@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/*
+ *****************************************************************************
+ * This program is part of the source code released for the book
+ * "Linux Device Drivers in Action", December 2026
+ * (c) Author: Kaiwan N Billimoria; Publisher: Packt
+ * https://github.com/PacktPublishing/Linux-Device-Drivers-in-Action
+ * From: Ch 3
+ * Brief Description: Device-tree overlay for the ADXL345 on BeaglePlay.
+ * LICENSE : GPL-2.0-only
+ * VERSION : 0.1
+ */
+/*
+ * bgp_adxl345_i2c.dtso
+ * Simple DT Overlay for the ADXL345 on the BeaglePlay board
+ * I2C-1 bus, slave addr 0x53
+ * For details, please refer the book, Ch 3
+ */
+/dts-v1/;
+/plugin/;
+
+&main_i2c1 {
+	status = "okay";
+
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	adxl345@53 {
+		compatible = "custom,adxl345";
+		reg = <0x53>;
+		status = "okay"; /* the default in any case */
+	};
+};

@@ -1,0 +1,41 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-only
+# ****************************************************************************
+# This program is part of the source code released for the book
+# "Linux Device Drivers in Action", December 2026
+# (c) Author: Kaiwan N Billimoria; Publisher: Packt
+# https://github.com/PacktPublishing/Linux-Device-Drivers-in-Action
+# From: Ch 6
+# Brief Description: Runs recorded input events through the evemu tool.
+# LICENSE : GPL-2.0-only
+# VERSION : 0.1
+# For details, please refer the book, Ch 6
+# evemu_try
+name=$(basename $0)
+
+die()
+{
+echo >&2 "FATAL: $*" ; exit 1
+}
+warn()
+{
+echo >&2 "WARNING: $*"
+}
+# runcmd
+# Parameters
+#   $1 ... : params are the command to run
+runcmd()
+{
+	[[ $# -eq 0 ]] && return
+	echo "$@"
+	eval "$@"
+}
+
+#--- 'main'
+which evemu-play >/dev/null 2>&1 || die "evemu-play not found? (install the evemu-tools pkg first)"
+FILE2PLAY=kbd_tryme.evemu
+[[ ! -f ${FILE2PLAY} ]] && die "The file to 'play' \"${FILE2PLAY}\" isn't here?"
+
+runcmd "sudo evemu-play ${FILE2PLAY}"
+
+exit 0

@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# ****************************************************************************
+# This program is part of the source code released for the book
+# "Linux Device Drivers in Action", December 2026
+# (c) Author: Kaiwan N Billimoria; Publisher: Packt
+# https://github.com/PacktPublishing/Linux-Device-Drivers-in-Action
+# From: Ch 3
+# Brief Description: U-Boot script for booting BeaglePlay from microSD.
+# LICENSE : GPL-2.0-only
+# VERSION : 0.1
+# For details, please refer the book, Ch 3
+# U-Boot script to boot via uSD card on the BeaglePlay board, loading the
+# ${myoverlay} DTBO.
+# To make into a binary script via mkimage, use our gen_bootscript wrapper
+setenv bootpart 1
+setenv dtb ti/k3-am625-beagleplay.dtb
+
+# Keep your overlay(s) in  /boot/firmware/overlays/
+# They're applied in the order seen below, L to R
+setenv myoverlays "bgp_adxl345_i2c.dtbo" # bgp_i2c_dht2x.dtbo oled_ssd13xx_bgp.dtbo"
+
+fatload mmc ${bootpart} ${fdtaddr} ${dtb}
+fatload mmc ${bootpart} ${kernel_addr_r} Image.gz
+fatload mmc ${bootpart} ${ramdisk_addr_r} initrd.img
+
+# --- overlay: must happen before booti ---
+fdt addr ${fdt_addr_r}
+#fdt resize 0x2000             # U-Boot parses this number as hex
+
+# loop over each overlay, load/merge it...
+setenv ovrlay_ok 1
+for ovrlay in ${myoverlays}; do
+   if test "${ovrlay_ok}" = 1; then
+	if fatload mmc ${bootpart} ${fdtoverlay_addr_r} overlays/${ovrlay} && fdt resize 0x2000 && fdt apply ${fdtoverlay_addr_r}; then
+		echo ">>> applied ${ovrlay}"
+	else
+		echo ">>> overlay ${ovrlay} load/merge FAILED, reloading the plain DTB only"
+		setenv ovrlay_ok 0
+	fi
+   fi
+done
+
+# 'all or nothing' overlay approach..
+if test "${ovrlay_ok}" = 0; then
+	echo ">>> Loading >= 1 of my overlays failed, fallback to boot w/ base DTB only, no overlays"
+	fatload mmc ${bootpart} ${fdt_addr_r} ${dtb}
+fi
+
+setenv bootargs console=${console} ${optargs} root=/dev/mmcblk1p3 rw rootfstype=${mmcrootfstype} ; 
+setenv kernel_comp_addr_r 0x85000000 ; 
+setenv kernel_comp_size 0x2000000 ; 
+booti ${kernel_addr_r} - ${fdt_addr_r}
+
+# Then generate the boot.scr 'script' file (binary) with mkimage
+# Place the boot.scr into the uSD card /boot folder.
+# The existing U-Boot setup will typically use boot.scr as a fallback (if
+# defaults fail).

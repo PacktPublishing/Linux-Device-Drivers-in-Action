@@ -1,0 +1,13 @@
+*/bkp/*
+.*
+.*.swp
+*.bkp
+older/
+bkp/
+*.patch
+*.dat
+*.o*
+*.ko*
+*.mod*
+*.mod.o.*
+*.symvers

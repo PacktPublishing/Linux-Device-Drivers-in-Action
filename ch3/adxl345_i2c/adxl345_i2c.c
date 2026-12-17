@@ -185,7 +185,7 @@ static int adxl345_probe(struct i2c_client *client, const struct i2c_device_id *
 	 */
 	devid = i2c_smbus_read_byte_data(client, ADXL345_REG_DEVID);
 	if (devid != ADXL345_DEVID_VAL)
-		return dev_err_probe(dev, devid, "Unknown Device ID: 0x%02x\n", -ENODEV);
+		return dev_err_probe(dev, -ENODEV, "Unknown Device ID: 0x%02x\n", devid);
 
 	/*
 	 * Enable Measurement Mode

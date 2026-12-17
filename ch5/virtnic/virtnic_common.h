@@ -51,15 +51,19 @@
 #define MAXPKTSZ	1500
 
 /*
- * SKB_PEEK : glean info about the passed socket buffer, esp it's memory (n/w packet).
+ * SKB_PEEK : glean info about the passed socket buffer, esp it's memory (n/w
+ * packet).
  * Ref: http://vger.kernel.org/~davem/skb_data.html
  * Notes:
- * - on 64-bit head, tail, end are offsets but not on 32-bit where they are actual
- * pointers (addr); so use the helper routines when accessing them
+ * - on 64-bit head, tail, end are offsets but not on 32-bit where they are
+ * actual pointers (addr); so use the helper routines when accessing them.
  * - %td gives ptr difference
  * the local var _skb aids in macro eval just once
- * Minor note: The printk o/p of print_hex_dump_bytes may not appear straight away
- * (on minicom) due to the KERN_ loglevel it's written at; use dmesg to see everything...
+ * Minor note: The printk o/p of print_hex_dump_*() may not appear straight away
+ * (on minicom) due to the KERN_ loglevel it's written at; use dmesg to see
+ * everything...
+ * More imp, use print_hex_dump_debug() to emit debug printk's only (else this
+ * leads to possible infoleaks); requires CONFIG_DYNAMIC_DEBUG or DEBUG defined.
  */
 #define SKB_PEEK(skb) do { \
 	const struct sk_buff *_skb = (skb); \
@@ -83,8 +87,9 @@
 	skb_tailroom(_skb)    \
 	);    \
 	pr_debug("////////////////////////\n");    \
-	/* print_hex_dump_bytes() dumps at KERN_DEBUG if DEBUG is defined  */ \
-	print_hex_dump_bytes(" ", DUMP_PREFIX_OFFSET, _skb->head, skb_end_offset(_skb)); \
+	/* print_hex_dump_debug() dumps at KERN_DEBUG if DEBUG is defined  */ \
+	print_hex_dump_debug(" ", DUMP_PREFIX_OFFSET, 1, 1, _skb->head, \
+		skb_end_offset(_skb), 1); \
 } while (0)
 
 #endif /* kernel */

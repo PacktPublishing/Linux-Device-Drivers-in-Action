@@ -11,17 +11,6 @@
  * VERSION : 0.1
  */
 /*
- * ch9/pci-skel/Makefile
- * ***************************************************************
- * This program is part of the source code released for the book
- *  "Learn Linux Device Drivers"
- *  (c) Author: Kaiwan N Billimoria
- *  Publisher:  Packt
- *  GitHub repository:
- *  https://github.com/PacktPublishing/Learn-Linux-Device-Drivers
- *
- * From: Ch 9 : Writing a skeleton PCIe Driver
- ***************************************************************
  * Brief Description:
  * A very simple 'template' of sorts for a 'skeleton' PCIe device driver.
  * Do take the time and trouble to study it via the book's Ch 4.
@@ -64,19 +53,14 @@ struct pci_skeleton_dev {
 };
 
 /*
- *Interrupt handler; hardirq - runs with ALL interrupts disabled on local core
- * and this IRQ masked on all other cores! Be fast!
+ * Interrupt handler; hardirq - runs with ALL interrupts disabled on the local
+ * core. Be fast!
  */
 static irqreturn_t pci_skeleton_irq_handler(int irq, void *dev_id)
 {
 	const struct pci_skeleton_dev *dev = dev_id;
-	/* We know that this line (above) results in a compiler warning:
-	 * 'warning: unused variable ‘dev’ ...'
-	 * We still keep the line for illustrative purposes..
-	 */
 
 	dev_info_ratelimited(&dev->pdev->dev, "IRQ %d triggered\n", irq);
-
 	// ACK or clear interrupt on the device if necessary here
 
 	return IRQ_HANDLED;
@@ -174,8 +158,13 @@ static int pci_skeleton_probe(struct pci_dev *pdev, const struct pci_device_id *
 }
 
 /*
- * As we employ resource-managed APIs everywhere, there's really nothing to fo
- * in the remove
+ * As we employ resource-managed APIs everywhere, in this simple case there's
+ * nothing to do in the remove. A 'real' PCI driver will need to mask interrupts
+ * and free any allocated resources (DMA), etc.
+ * CAREFUL!
+ * The devm_request)_irq() is a classic gotcha! The IRQ is only freed *after*
+ * the remove() callback returns. So if you free some resource here that the
+ * interrupt handler uses, this is a potential UAF (Use After free) bug!
  */
 static void pci_skeleton_remove(struct pci_dev *pdev)
 {
@@ -186,7 +175,7 @@ static void pci_skeleton_remove(struct pci_dev *pdev)
  * The Device Tree (DT) is _the_ way to populate the board hardware description.
  * However, and typically, discoverable buses and the devices on them - like PCI
  * and USB - are not specified via the DT (as they have mechanisms for
- * auto-discovery and enumeration; PCI devices have a DCS header with all
+ * auto-discovery and enumeration; PCI devices have a header with all
  * required info that drivers can retrieve, USB has self-enumeration
  * capabilities).
  * Having said that, some PCI bus controllers, like the PCIe root complex
